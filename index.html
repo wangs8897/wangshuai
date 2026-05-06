@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>王帅 · 高级AI产品经理 | 智能引擎 · 极客简历</title>
+    <!-- Google Fonts & 字体优化 -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 (免费图标库) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #000000;   /* 纯黑基底 */
+            color: #e6e6e6;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* 动效背景：细粒噪点 + 动态流光线条 (酷炫科技感) */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: radial-gradient(circle at 20% 40%, rgba(255, 215, 0, 0.03) 2%, transparent 2.5%),
+                              repeating-linear-gradient(45deg, rgba(255, 215, 0, 0.02) 0px, rgba(255, 215, 0, 0.02) 2px, transparent 2px, transparent 8px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* 动态光线 (从左下到右上缓慢漂移) */
+        body::after {
+            content: "";
+            position: fixed;
+            width: 150%;
+            height: 150%;
+            top: -25%;
+            left: -25%;
+            background: radial-gradient(ellipse at 30% 40%, rgba(255, 200, 0, 0.08), transparent 70%);
+            animation: auroraMove 18s infinite alternate ease-in-out;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes auroraMove {
+            0% { transform: translate(0%, 0%) rotate(0deg); opacity: 0.4; }
+            100% { transform: translate(3%, 4%) rotate(3deg); opacity: 0.9; }
+        }
+
+        /* 主布局 flex 三栏 — 一屏整页，禁止全局滚动 */
+        .dashboard {
+            display: flex;
+            height: 100vh;
+            width: 100%;
+            position: relative;
+            z-index: 2;
+            backdrop-filter: blur(0px);
+            gap: 0;
+        }
+
+        /* 左侧：个人经历 (时间线区域) 明黄+黑风格 */
+        .left-timeline {
+            flex: 1.2;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(4px);
+            border-right: 1px solid rgba(255, 215, 0, 0.35);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            padding: 1.8rem 1.4rem 1.8rem 1.8rem;
+            scrollbar-width: thin;
+            scrollbar-color: #FFD700 #1f1f1f;
+        }
+
+        .left-timeline::-webkit-scrollbar {
+            width: 5px;
+        }
+        .left-timeline::-webkit-scrollbar-track {
+            background: #1a1a1a;
+            border-radius: 8px;
+        }
+        .left-timeline::-webkit-scrollbar-thumb {
+            background: #FFD700;
+            border-radius: 8px;
+        }
+
+        /* 头部信息（姓名+联系方式） */
+        .hero-info {
+            margin-bottom: 2rem;
+            border-left: 4px solid #FFD700;
+            padding-left: 1rem;
+        }
+        .hero-info h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #FFFFFF 0%, #FFD700 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 0.25rem;
+        }
+        .hero-info .tagline {
+            font-size: 0.9rem;
+            color: #FFD700;
+            font-weight: 500;
+            margin-top: 0.3rem;
+            display: flex;
+            gap: 1.2rem;
+            flex-wrap: wrap;
+        }
+        .hero-info .tagline span i {
+            margin-right: 6px;
+            font-size: 0.8rem;
+        }
+        .hero-info .contact-icons {
+            margin-top: 10px;
+            display: flex;
+            gap: 1rem;
+            font-size: 0.8rem;
+            color: #bbbbbb;
+        }
+
+        /* 时间线标题 */
+        .section-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin: 1rem 0 1.2rem 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 2px solid rgba(255, 215, 0, 0.5);
+            display: inline-block;
+            padding-bottom: 6px;
+        }
+        .section-title i {
+            color: #FFD700;
+            font-size: 1.2rem;
+        }
+
+        /* 时间线核心样式 (倒序，现代感) */
+        .timeline {
+            position: relative;
+            padding-left: 0.5rem;
+        }
+        .timeline-item {
+            position: relative;
+            padding-left: 2rem;
+            padding-bottom: 1.8rem;
+            margin-bottom: 0.6rem;
+            border-left: 2px dashed rgba(255, 215, 0, 0.3);
+            transition: all 0.2s ease;
+        }
+        .timeline-item:hover {
+            border-left-color: #FFD700;
+            transform: translateX(4px);
+        }
+        .timeline-dot {
+            position: absolute;
+            left: -9px;
+            top: 0px;
+            width: 16px;
+            height: 16px;
+            background: #000;
+            border: 2px solid #FFD700;
+            border-radius: 50%;
+            z-index: 2;
+            transition: 0.2s;
+            box-shadow: 0 0 8px rgba(255,215,0,0.6);
+        }
+        .timeline-item:hover .timeline-dot {
+            background: #FFD700;
+            box-shadow: 0 0 14px #FFD700;
+            transform: scale(1.2);
+        }
+        .timeline-date {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #FFD700;
+            background: rgba(255,215,0,0.12);
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 20px;
+            margin-bottom: 8px;
+            letter-spacing: 0.3px;
+        }
+        .timeline-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 6px;
+        }
+        .timeline-sub {
+            font-size: 0.8rem;
+            color: #b0b0b0;
+            margin-bottom: 8px;
+            font-weight: 400;
+        }
+        .timeline-achievement {
+            font-size: 0.8rem;
+            color: #dddddd;
+            line-height: 1.4;
+            background: #0f0f0f;
+            padding: 8px 10px;
+            border-radius: 12px;
+            border-left: 3px solid #FFD700;
+            margin-top: 6px;
+        }
+        .timeline-achievement strong {
+            color: #FFD700;
+            font-weight: 600;
+        }
+        .education-badge {
+            margin-top: 1rem;
+            background: rgba(255,215,0,0.1);
+            border-radius: 24px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.85rem;
+            border: 1px solid rgba(255,215,0,0.25);
+        }
+
+        /* 中间：业务能力展示 (酷炫卡片，技能亮点) */
+        .middle-skills {
+            flex: 1;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
+            border-right: 1px solid rgba(255, 215, 0, 0.2);
+            overflow-y: auto;
+            padding: 1.8rem 1.5rem;
+            scrollbar-width: thin;
+        }
+        .middle-skills::-webkit-scrollbar {
+            width: 4px;
+        }
+        .skill-card {
+            background: #0c0c0c;
+            border-radius: 24px;
+            padding: 1.2rem 1.3rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid rgba(255,215,0,0.3);
+            transition: all 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+        }
+        .skill-card:hover {
+            border-color: #FFD700;
+            transform: translateY(-4px);
+            box-shadow: 0 18px 30px -12px rgba(255,215,0,0.2);
+        }
+        .skill-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+            border-bottom: 1px dashed rgba(255,215,0,0.3);
+            padding-bottom: 8px;
+        }
+        .skill-header i {
+            font-size: 1.8rem;
+            color: #FFD700;
+        }
+        .skill-header h3 {
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+        .skill-badge-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 12px 0;
+        }
+        .skill-badge {
+            background: rgba(255,215,0,0.12);
+            padding: 6px 14px;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: #FFD700;
+            border: 0.5px solid rgba(255,215,0,0.5);
+            transition: 0.2s;
+        }
+        .skill-badge:hover {
+            background: rgba(255,215,0,0.3);
+            transform: scale(1.02);
+        }
+        .metric-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 0.8rem;
+            justify-content: space-between;
+        }
+        .metric-item {
+            background: #111111;
+            border-radius: 20px;
+            padding: 10px 14px;
+            text-align: center;
+            flex: 1;
+            min-width: 80px;
+            border: 1px solid #2a2a2a;
+        }
+        .metric-number {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #FFD700;
+        }
+        .metric-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .highlight-text {
+            font-size: 0.85rem;
+            line-height: 1.5;
+            color: #ccc;
+        }
+
+        /* 右侧 AI 对话 (嵌入式iframe) */
+        .right-chat {
+            flex: 1;
+            background: #010101;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            box-shadow: -5px 0 25px rgba(0,0,0,0.8);
+        }
+        .chat-header {
+            background: #0a0a0a;
+            padding: 1rem 1.2rem;
+            border-bottom: 1px solid #FFD700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .chat-header i {
+            color: #FFD700;
+            font-size: 1.2rem;
+        }
+        .chat-header span {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #FFD700;
+        }
+        .iframe-wrapper {
+            flex: 1;
+            width: 100%;
+            background: #000000;
+        }
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: #0a0a0a;
+            display: block;
+        }
+
+        /* 酷炫入场动效 */
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .left-timeline, .middle-skills, .right-chat {
+            animation: fadeSlideUp 0.5s cubic-bezier(0.2, 0.9, 0.4, 1.1) forwards;
+        }
+        .timeline-item {
+            animation: fadeSlideUp 0.4s backwards;
+            animation-delay: calc(0.03s * var(--order, 0));
+        }
+
+        /* 响应式小调整，保持桌面一屏布局 */
+        @media (max-width: 1000px) {
+            .dashboard {
+                flex-wrap: nowrap;
+            }
+            .hero-info h1 {
+                font-size: 1.6rem;
+            }
+            .skill-header h3 {
+                font-size: 1rem;
+            }
+        }
+        @media (max-width: 780px) {
+            /* 移动端可滚动但依然保持三列紧凑，强调桌面设计 */
+            .dashboard {
+                flex-direction: column;
+                overflow-y: auto;
+            }
+            body {
+                overflow-y: auto;
+                height: auto;
+            }
+            .left-timeline, .middle-skills, .right-chat {
+                min-height: 60vh;
+                border-right: none;
+                border-bottom: 1px solid rgba(255,215,0,0.2);
+            }
+        }
+        /* 自定义glow 加在时间线标题上 */
+        .glow-text {
+            text-shadow: 0 0 5px rgba(255,215,0,0.4);
+        }
+    </style>
+</head>
+<body>
+<div class="dashboard">
+    <!-- 左侧：个人经历时间线 倒序排布每段工作+项目双重核心 -->
+    <div class="left-timeline">
+        <div class="hero-info">
+            <h1>王帅 <span style="font-size: 1rem; background: none; color:#FFD700;">⚡</span></h1>
+            <div class="tagline">
+                <span><i class="fas fa-brain"></i> 高级AI产品经理 · 机器人+AI 专家</span>
+                <span><i class="fas fa-map-marker-alt"></i> 6年+智慧园区落地</span>
+            </div>
+            <div class="contact-icons">
+                <span><i class="fab fa-weixin"></i> 188 2281 0491</span>
+                <span><i class="fas fa-envelope"></i> 755523921@qq.com</span>
+                <span><i class="fas fa-briefcase"></i> 求职意向: AI产品负责人</span>
+            </div>
+        </div>
+        <div class="section-title">
+            <i class="fas fa-timeline"></i> 经历 · 倒叙年轮
+        </div>
+        <div class="timeline">
+            <!-- 倒序排列：按最近结束及开始时间 万物云(2026.03)->灵石项目(至今)->安全管家(2025.03)->保利物业->核新产融->家里帮科技 -->
+            <!-- 1. 万物云 高级产品经理 核心数据强悍 -->
+            <div class="timeline-item" style="--order:1">
+                <div class="timeline-dot"></div>
+                <div class="timeline-date">2021.07 — 2026.03</div>
+                <div class="timeline-title">万物云 · 高级产品经理</div>
+                <div class="timeline-sub">机器人+AI软件｜智慧园区IBMS｜安全管家AI平台</div>
+                <div class="timeline-achievement">
+                    <strong>🚀 标杆成果：</strong>主导灵石机器人巡检、安全管家AI、IBMS驾驶舱从0-1落地，累计交付<strong>50+标杆项目</strong>；IBMS驾驶舱商业化<strong>32个超大型项目</strong>，创收<strong>5000W+</strong>，服务央视传媒港、深圳机场等头部客户。<br>
+                    <strong>🤖 全闭环体系：</strong>构建机器人【感知-决策-处置】软件体系，打通安防设备协同，异常自动处置，<strong>2小时人工巡检压缩至2分钟</strong>，7×24h无人值守。
+                </div>
+            </div>
+            <!-- 2. 灵石机器人巡检平台 (重点项目，时间至今) -->
+            <div class="timeline-item" style="--order:2">
+                <div class="timeline-dot"></div>
+                <div class="timeline-date">2025.02 — 至今</div>
+                <div class="timeline-title">灵石机器人巡检平台 · 产品负责人</div>
+                <div class="timeline-sub">AI巡检轻量化模块 · 智能调度系统</div>
+                <div class="timeline-achievement">
+                    <strong>✨ 突破性业绩：</strong>打造即插即用AI模块，统一标准化API接入多机器人厂商；落地上海国际传媒港<strong>170万㎡标杆案例</strong>，建图时间节省<strong>75%</strong>，协同效率提升<strong>30%</strong>，AI闭环任务完成率100%，整体作业效率提升<strong>75%</strong>。
+                </div>
+            </div>
+            <!-- 3. 安全管家AI平台 (从0到1获奖项目) -->
+            <div class="timeline-item" style="--order:3">
+                <div class="timeline-dot"></div>
+                <div class="timeline-date">2024.01 — 2025.03</div>
+                <div class="timeline-title">安全管家AI平台 · 产品负责人</div>
+                <div class="timeline-sub">AI驱动智能巡检 · 全闭环风险预警</div>
+                <div class="timeline-achievement">
+                    <strong>🏆 荣耀：</strong>荣获集团<strong>2025标杆产品奖</strong>。构建“风险评估-告警研判-智能调度”全链路，联动巡逻机器人实现异常事件闭环处置，将传统2小时人工巡检压缩至<strong>2分钟</strong>，覆盖<strong>46+项目</strong>实现7×24h无人化巡检。
+                </div>
+            </div>
+            <!-- 4. 深圳保利物业集团 -->
+            <div class="timeline-item" style="--order:4">
+                <div class="timeline-dot"></div>
+                <div class="timeline-date">2019.09 — 2021.07</div>
+                <div class="timeline-title">深圳保利物业集团 · 资深产品经理</div>
+                <div class="timeline-sub">智慧社区客智一体化SaaS · AIoT融合</div>
+                <div class="timeline-achievement">
+                    <strong>📈 商业影响：</strong>推动产品与<strong>12个地产项目</strong>战略合作，覆盖<strong>5万+业主</strong>，引入人脸门禁、异常行为预警等AI技术，完成硬件+管理平台深度适配，沉淀ToB智能硬件落地经验。
+                </div>
+            </div>
+            <!-- 5. 核新产融 互联网金融 -->
+            <div class="timeline-item" style="--order:5">
+                <div class="timeline-dot"></div>
+                <div class="timeline-date">2016.07 — 2019.08</div>
+                <div class="timeline-title">核新产融 · 产品经理</div>
+                <div class="timeline-sub">互联网金融App/官网/后台全矩阵</div>
+                <div class="timeline-achievement">
+                    <strong>📱 增长战绩：</strong>从0到1打造产品体系，注册用户从数百人增至<strong>11万+</strong>，累计成交额<strong>90亿元</strong>，具备全流程商业化及跨部门协同能力。
+                </div>
+            </div>
+            <!-- 6. 家里帮网络科技 (创业经历) -->
+            <div class="timeline-item" style="--order:6">
+                <div class="timeline-dot"></div>
+                <div class="timeline-date">2015.02 — 2016.07</div>
+                <div class="timeline-title">深圳家里帮网络科技 · 产品经理 (创业)</div>
+                <div class="timeline-sub">家政服务APP · 加盟运营体系</div>
+                <div class="timeline-achievement">
+                    <strong>🧩 综合建设：</strong>负责家政APP+管理后台需求策划，参与阿姨培训产品规划及加盟店运营，竞品分析与场景落地。
+                </div>
+            </div>
+            <!-- 教育经历 单独展示，延续时间线格调但非倒序核心 -->
+            <div class="education-badge">
+                <i class="fas fa-graduation-cap" style="color:#FFD700; font-size: 1.6rem;"></i>
+                <div><strong>🎓 湖南科技学院</strong> · 工业设计 本科 2011-2015<br>创新思维 · 人机交互背景</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 中间：业务能力展示 (AI产品硬核段位) -->
+    <div class="middle-skills">
+        <div class="skill-card">
+            <div class="skill-header">
+                <i class="fas fa-microchip"></i>
+                <h3>AI 核心技术栈 · 融合创新</h3>
+            </div>
+            <div class="skill-badge-container">
+                <span class="skill-badge">大模型 LLM 应用</span>
+                <span class="skill-badge">计算机视觉 CV</span>
+                <span class="skill-badge">多源融合 SLAM</span>
+                <span class="skill-badge">机器人底盘调度</span>
+                <span class="skill-badge">智能感知决策</span>
+                <span class="skill-badge">IOT物联中台</span>
+                <span class="skill-badge">边缘AI计算</span>
+            </div>
+            <div class="highlight-text">
+                🤖 深耕“机器人+AI”赛道，精通智能巡检机器人全流程调度，擅长将LLM/CV/SLAM技术与机器人系统融合，打造软硬一体闭环产品。
+            </div>
+        </div>
+
+        <div class="skill-card">
+            <div class="skill-header">
+                <i class="fas fa-chart-line"></i>
+                <h3>产品全栈 · 规模化商业落地</h3>
+            </div>
+            <div class="metric-grid">
+                <div class="metric-item">
+                    <div class="metric-number">50+</div>
+                    <div class="metric-label">标杆项目交付</div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-number">5000W+</div>
+                    <div class="metric-label">IBMS商业化收入</div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-number">46+</div>
+                    <div class="metric-label">AI无人化覆盖项目</div>
+                </div>
+            </div>
+            <div class="highlight-text" style="margin-top:12px">
+                ✅ 驱动三大产品线从0-1，打造感知-决策-处置全闭环，将人工巡检效率提升至极致。精通ToB/G大客户交付（央视传媒港、深圳机场等），具备跨团队协同、产品路线规划及成本管控能力。
+            </div>
+        </div>
+
+        <div class="skill-card">
+            <div class="skill-header">
+                <i class="fas fa-robot"></i>
+                <h3>机器人调度 & AI闭环实战</h3>
+            </div>
+            <div class="highlight-text">
+                🔁 构建【灵石机器人巡检平台】标准化API，多品牌机器人无缝接入，实现异常事件自动处置、联动安防设备。集成视觉识别+AI预警模型，打造7×24h无人化值守方案。<br>
+                ⚡ 核心成果：<strong>建图效率+75%</strong> · <strong>协同效率+30%</strong> · <strong>AI闭环100%完成率</strong>，重塑智慧园区作业流。
+            </div>
+        </div>
+
+        <div class="skill-card">
+            <div class="skill-header">
+                <i class="fas fa-award"></i>
+                <h3>里程碑荣誉 · 产业影响力</h3>
+            </div>
+            <div class="skill-badge-container">
+                <span class="skill-badge"><i class="fas fa-trophy"></i> 集团2025标杆产品奖</span>
+                <span class="skill-badge"><i class="fas fa-building"></i> 上海国际传媒港170万㎡标杆</span>
+                <span class="skill-badge"><i class="fas fa-charging-station"></i> 智能巡检创新奖</span>
+            </div>
+            <div class="highlight-text" style="margin-top:10px">
+                🎯 行业影响：安全管家AI平台荣获年度标杆产品，灵石机器人落地国内超大型园区，个人推动智慧园区AI应用规模化，实现商业价值与技术突破双赢。
+            </div>
+        </div>
+        <div class="skill-card">
+            <div class="skill-header">
+                <i class="fas fa-lightbulb"></i>
+                <h3>核心优势总结</h3>
+            </div>
+            <div class="highlight-text">
+                🌟 6年+智慧园区AI+IOT产品落地经验，深度聚焦机器人+AI赛道，精通机器人调度系统全流程，擅长LLM/CV/SLAM技术与底盘融合；具备ToB大客户规模化实战能力，始终以“技术驱动产品价值”为核心理念，推动AI在机器人场景实用化落地。
+            </div>
+        </div>
+    </div>
+
+    <!-- 右侧 AI 对话 iframe 嵌入需求代码 -->
+    <div class="right-chat">
+        <div class="chat-header">
+            <i class="fas fa-comment-dots"></i>
+            <span>AI 智能助手 · 7×24h 产品咨询</span>
+            <i class="fas fa-bolt" style="margin-left: auto; color:#FFD700;"></i>
+        </div>
+        <div class="iframe-wrapper">
+            <iframe src="https://udify.app/chatbot/g4s6yCqaA2qCq7mj" 
+                    style="width:100%; height:100%; border:none; background:#000000;" 
+                    frameborder="0" 
+                    allow="microphone">
+            </iframe>
+        </div>
+    </div>
+</div>
+
+<!-- 添加额外的动效修饰，时间线数字指标微交互 -->
+<script>
+    // 可选动态效果：在控制台无报错，增加一屏内滚动优化，不需要额外大量改动
+    // 增加简单的视差光环类，已通过css完成，保证iframe加载无碍
+    document.querySelectorAll('.timeline-item').forEach((item, idx) => {
+        item.style.setProperty('--order', idx);
+    });
+    // 平滑滚动优化（左侧和中间内部滚动条体验一致）
+    const leftPanel = document.querySelector('.left-timeline');
+    const midPanel = document.querySelector('.middle-skills');
+    if(leftPanel) leftPanel.style.scrollBehavior = 'smooth';
+    if(midPanel) midPanel.style.scrollBehavior = 'smooth';
+</script>
+</body>
+</html>
